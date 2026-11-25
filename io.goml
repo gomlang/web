@@ -42,7 +42,7 @@ impl io::Read for Body {
 
 impl io::Close for Body {
     fn close(self: Body) -> Result[(), io::Error] {
-        Body::close(self).map_err(|error| io_error(error, "close HTTP request"))
+        self.state.close().map_err(|error| io_error(error, "close HTTP request"))
     }
 }
 
@@ -57,7 +57,7 @@ impl io::Write for StreamWriter {
         for i in 0..count {
             data.push(buffer[i])
         }
-        self.write(Bytes::from_vec(data)).map_err(|error| io_error(error, "write HTTP response"))?;
+        self.send(Bytes::from_vec(data)).map_err(|error| io_error(error, "write HTTP response"))?;
         Result::Ok(count)
     }
 
